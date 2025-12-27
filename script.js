@@ -1,11 +1,12 @@
+let reached = false;
 document.addEventListener("keyup", (e) => {
     if (e.key === "/") {
+        reached = false;
         checkKey(e);
     }
 });
 
 function checkKey(evt) {
-    console.log("camehere");
     const formElements = ["INPUT", "TEXTAREA", "SELECT", "OPTION"];
 
     const path = evt.composedPath();
@@ -15,15 +16,13 @@ function checkKey(evt) {
     );
 
     if (isFormElement) {
-        console.log("ignore me!");
+        // console.log("ignore me!");
     } else {
         // call our funtion here
-        // set a timeout for our funtion
-        itterate(arr);
-
-        setTimeout(() => {
-            reached = false
-        }, 2000);
+        for (const el of arr) {
+            itterate(el);
+            if (reached) break; // stop once found
+        }
     }
 }
 
@@ -37,8 +36,6 @@ const arr = [...classList, ...buttonList, ...inputList, ...idList];
 
 const reqEle = arr[0] === null ? null : arr[0];
 const list = Array.from(reqEle);
-let reached = false;
-
 
 // Also the found out input or button needs to have a search keyword in them
 // Known places to check for "search" keyword
@@ -49,7 +46,8 @@ let reached = false;
 // Not all times the answer is in the last childNode - use OR
 
 function itterate(reqEle) {
-    console.log("called");
+    // Debug
+    // console.log("called");
 
     if (reached) {
         return;
@@ -113,6 +111,15 @@ function ifInput(reqEle, text = "") {
 
     // the solution
     reqEle.dispatchEvent(new Event("input", { bubbles: true }));
+
+    // Case 2: Input is shadowRoot
+    if (reqEle.shadowRoot) {
+        console.log("entered here");
+
+        reqEle.shadowRoot.dispatchEvent(new Event("input", { bubbles: true }));
+        return;
+    }
+
     return;
 }
 
@@ -147,7 +154,7 @@ function ifButton(reqEle) {
 function hasSearchKeyword(el) {
     if (!(el instanceof Element)) return false;
 
-    const regex = /search/i;
+    const regex = /(search|find)/i;
 
     return (
         regex.test(el.className || "") ||
